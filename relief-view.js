@@ -15,7 +15,9 @@ async function openRelief(slot) {
     await import('/assets/viewer.js');
     viewer.setAttribute('alt', poster.querySelector('img').alt);
     for (const key of ['camera-controls','ar']) viewer.setAttribute(key,'');
-    viewer.setAttribute('ar-modes','webxr scene-viewer');
+    viewer.setAttribute('ar-placement','wall');
+    viewer.setAttribute('ar-modes','webxr scene-viewer quick-look');
+    viewer.setAttribute('ios-src',slot.dataset.model.replace(/\.glb$/, '.usdz'));
     viewer.setAttribute('environment-image','neutral');
     viewer.orbitSensitivity = 0.7;
     if (slot.dataset.model === '/assets/reliefs/portrait.glb') viewer.exposure = 0.8;
@@ -25,7 +27,8 @@ async function openRelief(slot) {
     viewer.setAttribute('loading','eager');
     const button = document.createElement('button');
     button.slot = 'ar-button';
-    button.textContent = 'Посмотреть в пространстве';
+    button.textContent = 'Посмотреть на стене';
+    button.title = 'Масштаб можно изменить';
     viewer.append(button);
     viewer.addEventListener('error',fallback,{once:true});
     viewer.addEventListener('load', () => {
