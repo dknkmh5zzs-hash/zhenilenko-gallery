@@ -1,4 +1,4 @@
-// Exact calibration copied from the chair panel. The preceding screenshot preset is in 62ca569.
+// Exact values copied from the six-control calibration panel.
 const chairMetal72 = Object.freeze({ direction:-6, brightness:95, gloss:58, metal:72, warmth:-41, detail:100 });
 
 export function installMetalTuning() {
@@ -79,7 +79,7 @@ vec3 tintLight(vec3 light) {
       input.addEventListener('input',update);
     }
     function restore() {
-      for (const [input,value] of [[direction,chairMetal74.direction],[brightness,chairMetal74.brightness],[gloss,chairMetal74.gloss],[metal,chairMetal74.metal],[warmth,chairMetal72.warmth],[detail,chairMetal72.detail]]) {
+      for (const [input,value] of [[direction,chairMetal72.direction],[brightness,chairMetal72.brightness],[gloss,chairMetal72.gloss],[metal,chairMetal72.metal],[warmth,chairMetal72.warmth],[detail,chairMetal72.detail]]) {
         input.value = String(value);
         input.dispatchEvent(new Event('input'));
       }
