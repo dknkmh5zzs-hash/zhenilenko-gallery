@@ -3,30 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Женщина на стуле · Олег Жениленко</title>
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/catalog.css">
-<style>.portrait-view{position:relative;background:#efeeea}.portrait-view model-viewer,.portrait-view>img{width:100%;height:clamp(320px,56svh,680px);object-fit:contain}.portrait-view>img{display:block}.portrait-view model-viewer{position:absolute;inset:0}.portrait-view model-viewer[hidden]{display:none}</style></head>
+<script type="module" src="/relief-view.js"></script></head>
 <body><nav aria-label="Навигация"><a href="/">Олег Жениленко</a><a href="/works/">AR-галерея</a></nav>
 <main><header><h1>Женщина на стуле</h1></header>
-<div class="portrait-view"><img src="/assets/reliefs/002.webp" alt="Женщина на стуле"><model-viewer hidden alt="Женская фигура с руками на спинке стула в 3D" poster="/assets/reliefs/002.webp" camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer" environment-image="neutral"><button slot="ar-button">Посмотреть в пространстве</button></model-viewer></div>
-<p id="status" role="status">Фотография работы</p></main>
-<script type="module">
-const viewer = document.querySelector('model-viewer');
-const status = document.querySelector('#status');
-function showPhoto() {
-  viewer.previousElementSibling.style.visibility = 'visible';
-  viewer.hidden = true;
-  status.textContent = 'Доступна фотография работы. Для 3D нужен браузер с поддержкой WebGL.';
-}
-viewer.addEventListener('error', showPhoto);
-viewer.addEventListener('load', () => {
-  viewer.previousElementSibling.style.visibility = 'hidden';
-  status.textContent = 'Вращайте рельеф пальцем, мышью или клавишами со стрелками.';
-});
-try {
-  if (document.createElement('canvas').getContext('webgl2')) {
-    status.textContent = 'Загрузка 3D-модели…';
-    await import('/assets/viewer.js');
-    viewer.hidden = false;
-    viewer.src = '/assets/reliefs/002.glb';
-  } else showPhoto();
-} catch { showPhoto(); }
-</script></body></html>
+<div class="relief-slot" data-model="/assets/reliefs/002.glb" data-open><a class="relief-poster" href="/works/002/" aria-label="Открыть в 3D: Женщина на стуле"><img src="/assets/reliefs/002.webp" alt="Женщина на стуле"></a><span class="relief-status" role="status"></span></div></main></body></html>

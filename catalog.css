@@ -13,3 +13,12 @@ nav div { flex-wrap:wrap; }
 .catalog-grid .catalog-item { margin:1rem 0; }
 .catalog-grid img { height:auto; aspect-ratio:4/3; }
 .catalog-grid small { display:block; }
+.relief-slot { position:relative; width:100%; height:clamp(270px,55svh,610px); background:#e8e7e3; }
+.catalog-grid .relief-slot { height:auto; aspect-ratio:4/3; }
+.relief-slot .relief-poster, .relief-slot model-viewer { position:absolute; inset:0; display:block; width:100%; height:100%; }
+.relief-slot .relief-poster[hidden] { display:none; }
+.relief-slot .relief-poster img { display:block; width:100%; height:100%; object-fit:contain; }
+.relief-slot model-viewer { opacity:0; background:#e8e7e3; --poster-color:#e8e7e3; }
+.relief-slot model-viewer.ready { opacity:1; }
+.relief-status:not(:empty), .relief-slot button { position:absolute; bottom:8px; left:8px; padding:5px 10px; background:#fafaf8; color:#171717; font:inherit; }
+.relief-status { z-index:1; pointer-events:none; }
