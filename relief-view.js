@@ -1,3 +1,4 @@
+import { installLighting } from '/gallery-light.js?v=studio1';
 function addScreenControl(slot, panel) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -123,9 +124,12 @@ async function openRelief(slot) {
     viewer.setAttribute('ar-placement','wall');
     viewer.setAttribute('ar-modes','webxr scene-viewer quick-look');
     viewer.setAttribute('ios-src',slot.dataset.model.replace(/\.glb$/, '.usdz'));
-    viewer.setAttribute('environment-image','neutral');
+    const requestedTone = location.pathname.replace(/\/$/, '') === '/works/002'
+      ? new URLSearchParams(location.search).get('tone') : null;
+    const mode = ['material','material-deep','dark'].includes(requestedTone) ? requestedTone : 'studio-map';
+    viewer.setAttribute('environment-image', mode === 'studio-map' ? '/works/002/studio-light.hdr' : 'neutral');
     viewer.orbitSensitivity = 0.7;
-    if (slot.dataset.model === '/assets/reliefs/portrait.glb') viewer.exposure = 0.8;
+    if (mode === 'dark') viewer.exposure = 0.63;
     viewer.setAttribute('touch-action','pan-y');
     viewer.setAttribute('interaction-prompt','none');
     viewer.setAttribute('camera-orbit','0deg 90deg 100%');
@@ -141,6 +145,7 @@ async function openRelief(slot) {
         material.pbrMetallicRoughness.setMetallicFactor(0);
         material.pbrMetallicRoughness.setRoughnessFactor(1);
       }
+      if (mode !== 'dark') installLighting(viewer, mode);
       frameLikePoster(viewer, slot.dataset.model);
       viewer.classList.add('ready');
       poster.hidden = true;
