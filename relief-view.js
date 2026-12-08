@@ -65,6 +65,37 @@ function addScreenControl(slot, panel) {
   };
 }
 
+// Alpha bounds of each poster and depths of the relief's silhouette edges
+// (left, right, bottom, top), relative to the centre of its 3D bounding box.
+const posterFraming = {
+  '/assets/reliefs/002.glb': [814,1438,7,6,808,1431, .015,-.023,.004,-.007],
+  '/assets/reliefs/003.glb': [443,1471,7,7,437,1464, -.003,.019,.012,.008],
+  '/assets/reliefs/portrait.glb': [1456,1145,7,6,1450,1138, -.045,-.036,-.022,-.031]
+};
+
+function frameLikePoster(viewer, model) {
+  const profile = posterFraming[model];
+  if (!profile) return;
+  const [width,height,left,top,right,bottom,zLeft,zRight,zBottom,zTop] = profile;
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  if (!w || !h) return;
+  const fit = Math.min(w / width, h / height);
+  const halfFov = viewer.getFieldOfView() * Math.PI / 360;
+  const focal = h / (2 * Math.tan(halfFov));
+  const size = viewer.getDimensions();
+  const center = viewer.getBoundingBoxCenter();
+  const targetHeight = (bottom - top) * fit;
+  const radius = Math.max(focal * size.y / targetHeight + (zTop + zBottom) / 2,
+    focal * size.x / (w * .985) + (zLeft + zRight) / 2);
+  const offsetX = (left + right - width) * fit / 2;
+  const offsetY = (height - bottom - top) * fit / 2;
+  const x = center.x + size.x * (zRight-zLeft) / (4*radius) - offsetX * radius / focal;
+  const y = center.y + size.y * (zTop-zBottom) / (4*radius) - offsetY * radius / focal;
+  viewer.cameraTarget = x + 'm ' + y + 'm ' + center.z + 'm';
+  viewer.cameraOrbit = '0deg 90deg ' + radius + 'm';
+  viewer.jumpCameraToGoal();
+}
+
 async function openRelief(slot) {
   if (slot.dataset.busy) return;
   slot.dataset.busy = 'true';
@@ -110,6 +141,7 @@ async function openRelief(slot) {
         material.pbrMetallicRoughness.setMetallicFactor(0);
         material.pbrMetallicRoughness.setRoughnessFactor(1);
       }
+      frameLikePoster(viewer, slot.dataset.model);
       viewer.classList.add('ready');
       poster.hidden = true;
       status.textContent = '';
