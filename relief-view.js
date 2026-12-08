@@ -1,3 +1,64 @@
+function addScreenControl(slot, panel) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'screen-toggle';
+  let expanded = false;
+  let pending = false;
+  let scrollY = 0;
+  const events = new AbortController();
+  function paint() {
+    const label = expanded ? 'Свернуть просмотр' : 'Развернуть на весь экран';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-expanded', String(expanded));
+    const path = expanded ? 'M20 4l-6 6m0-5v5h5M4 20l6-6m0 5v-5H5' : 'M14 10l6-6m-5 0h5v5M10 14l-6 6m5 0H4v-5';
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="' + path + '"/></svg>';
+  }
+  function restore() {
+    if (!expanded) return;
+    expanded = false;
+    if (panel.matches(':modal')) {
+      panel.close();
+      panel.show();
+    }
+    document.documentElement.classList.remove('relief-expanded');
+    window.scrollTo({top:scrollY,behavior:'instant'});
+    paint();
+    button.focus({preventScroll:true});
+  }
+  async function collapse() {
+    if (document.fullscreenElement === slot) await document.exitFullscreen();
+    restore();
+  }
+  button.addEventListener('click', async () => {
+    if (pending) return;
+    if (expanded) { await collapse(); return; }
+    pending = true;
+    scrollY = window.scrollY;
+    expanded = true;
+    document.documentElement.classList.add('relief-expanded');
+    paint();
+    try {
+      if (!slot.requestFullscreen || !document.fullscreenEnabled) throw new Error();
+      await slot.requestFullscreen();
+    } catch {
+      panel.close();
+      panel.showModal();
+      button.focus({preventScroll:true});
+    } finally { pending = false; }
+  });
+  panel.addEventListener('cancel', event => { event.preventDefault(); restore(); });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && !panel.matches(':modal')) restore();
+  }, {signal:events.signal});
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && expanded) { event.preventDefault(); collapse(); }
+  }, {signal:events.signal});
+  paint();
+  panel.append(button);
+  return () => { collapse(); events.abort(); };
+}
+
 async function openRelief(slot) {
   if (slot.dataset.busy) return;
   slot.dataset.busy = 'true';
@@ -5,7 +66,14 @@ async function openRelief(slot) {
   const status = slot.querySelector('[role=status]');
   status.textContent = 'Загрузка 3D…';
   const viewer = document.createElement('model-viewer');
+  const panel = document.createElement('dialog');
+  panel.className = 'relief-panel';
+  panel.setAttribute('aria-label', poster.querySelector('img').alt);
+  panel.open = true;
+  let removeControl;
   function fallback() {
+    removeControl?.();
+    panel.remove();
     viewer.remove();
     poster.hidden = false;
     status.textContent = 'Доступна фотография. Повторить загрузку можно нажатием.';
@@ -38,10 +106,12 @@ async function openRelief(slot) {
       }
       viewer.classList.add('ready');
       poster.hidden = true;
+      removeControl = addScreenControl(slot, panel);
       status.textContent = '';
       if (!slot.hasAttribute('data-open')) viewer.focus({preventScroll:true});
     },{once:true});
-    slot.append(viewer);
+    panel.append(viewer);
+    slot.append(panel);
     viewer.src = slot.dataset.model;
   } catch { fallback(); }
 }

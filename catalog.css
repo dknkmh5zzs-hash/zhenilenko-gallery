@@ -22,3 +22,10 @@ nav div { flex-wrap:wrap; }
 .relief-slot model-viewer.ready { opacity:1; }
 .relief-status:not(:empty), .relief-slot button { position:absolute; bottom:8px; left:8px; padding:5px 10px; background:#fafaf8; color:#171717; font:inherit; }
 .relief-status { z-index:1; pointer-events:none; }
+
+.relief-panel { position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; padding:0; background:transparent; color:inherit; overflow:hidden; }
+.relief-slot:fullscreen, .relief-slot .relief-panel:modal { width:100%; height:100%; height:100dvh; max-width:none; max-height:none; margin:0; background:#e8e7e3; }
+.relief-panel:modal { position:fixed; }
+.relief-expanded, .relief-expanded body { overflow:hidden; overscroll-behavior:none; }
+.relief-slot .screen-toggle { display:grid; place-items:center; z-index:2; inset:auto; top:max(8px,env(safe-area-inset-top)); right:max(8px,env(safe-area-inset-right)); width:48px; height:48px; padding:0; border:1px solid #777; cursor:pointer; }
+.relief-panel button[slot="ar-button"] { bottom:max(8px,env(safe-area-inset-bottom)); left:max(8px,env(safe-area-inset-left)); }
