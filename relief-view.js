@@ -5,7 +5,7 @@ function addScreenControl(slot, panel) {
   let expanded = false;
   let pending = false;
   let scrollY = 0;
-  const events = new AbortController();
+
   function paint() {
     const label = expanded ? 'Свернуть просмотр' : 'Развернуть на весь экран';
     button.title = label;
@@ -48,15 +48,21 @@ function addScreenControl(slot, panel) {
     } finally { pending = false; }
   });
   panel.addEventListener('cancel', event => { event.preventDefault(); restore(); });
-  document.addEventListener('fullscreenchange', () => {
+  function onFullscreenChange() {
     if (!document.fullscreenElement && !panel.matches(':modal')) restore();
-  }, {signal:events.signal});
-  document.addEventListener('keydown', event => {
+  }
+  function onKeydown(event) {
     if (event.key === 'Escape' && expanded) { event.preventDefault(); collapse(); }
-  }, {signal:events.signal});
+  }
   paint();
   panel.append(button);
-  return () => { collapse(); events.abort(); };
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('keydown', onKeydown);
+  return () => {
+    collapse();
+    document.removeEventListener('fullscreenchange', onFullscreenChange);
+    document.removeEventListener('keydown', onKeydown);
+  };
 }
 
 async function openRelief(slot) {
@@ -106,12 +112,12 @@ async function openRelief(slot) {
       }
       viewer.classList.add('ready');
       poster.hidden = true;
-      removeControl = addScreenControl(slot, panel);
       status.textContent = '';
       if (!slot.hasAttribute('data-open')) viewer.focus({preventScroll:true});
     },{once:true});
     panel.append(viewer);
     slot.append(panel);
+    removeControl = addScreenControl(slot, panel);
     viewer.src = slot.dataset.model;
   } catch { fallback(); }
 }
