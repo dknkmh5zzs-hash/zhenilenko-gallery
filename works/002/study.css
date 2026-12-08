@@ -26,3 +26,4 @@
 .study-light input[type=range] { min-height:16px; }
 .study-light input[type=range]::-moz-range-track { height:4px; background:#000; border-radius:2px; }
 .study-light input[type=range]::-moz-range-thumb { width:16px; height:16px; background:#0866ff; border:0; border-radius:50%; }
+.study-light[open]:has(.metal-control) {max-height:calc(100% - 68px); overflow:auto; box-sizing:border-box}

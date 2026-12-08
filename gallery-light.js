@@ -50,6 +50,22 @@ export function installLighting(viewer, mode) {
   const controls = document.createElement('details');
   controls.className = 'study-light';
   controls.innerHTML = '<summary>Свет</summary><label>Направление света <input type="range" min="-100" max="100" value="0" aria-label="Направление света"></label><label>Яркость <input type="range" min="70" max="130" value="100" aria-label="Яркость"></label><label>Глянцевость <input type="range" min="0" max="100" value="0" aria-label="Глянцевость"></label><button type="button">Сбросить</button>';
+  let metal, metalPercent;
+  if (studio) {
+    const label = document.createElement('label');
+    label.className = 'metal-control';
+    label.innerHTML = '<span>Металлизация <output>0%</output></span><input type="range" min="0" max="100" value="0" aria-label="Металлизация">';
+    controls.querySelector('button').before(label);
+    metal = label.querySelector('input');
+    metalPercent = label.querySelector('output');
+    metal.oninput = () => {
+      const factor = Number(metal.value) / 100;
+      for (const material of materials) material.metalness = factor;
+      metalPercent.value = metal.value + '%';
+      metal.setAttribute('aria-valuetext', metalPercent.value);
+      scene.queueRender();
+    };
+  }
   panel.append(controls);
   const [range, brightness, gloss] = controls.querySelectorAll('input');
   if (studio) {
@@ -85,6 +101,7 @@ export function installLighting(viewer, mode) {
     setGloss(studio ? 50 : 0);
     brightness.value = String(studio ? galleryStudio.exposurePercent : 100);
     brightness.oninput();
+    if (metal) { metal.value = '0'; metal.oninput(); }
   }
   controls.querySelector('button').onclick = resetPanel;
   range.oninput = () => setLight(Number(range.value));
