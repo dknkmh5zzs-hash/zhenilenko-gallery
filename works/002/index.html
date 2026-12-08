@@ -5,10 +5,20 @@
 <link rel="stylesheet" href="/site.css?v=nav1"><link rel="stylesheet" href="/catalog.css?v=screen-2">
 <script>
 const tone = new URLSearchParams(location.search).get('tone');
-if (tone === 'material' || tone === 'material-deep') {
+if (tone === 'material' || tone === 'material-deep' || tone === 'studio-map') {
+  if (tone === 'studio-map') {
+    const observer = new MutationObserver(() => {
+      const viewer = document.querySelector('model-viewer');
+      if (viewer) {
+        viewer.environmentImage = '/works/002/studio-light.hdr';
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.documentElement, {childList:true, subtree:true});
+  }
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = '/works/002/study.css?v=blue1'; document.head.append(css);
-  import('/works/002/study.js?v=light2');
+  import(tone === 'studio-map' ? '/works/002/study.js?v=studio1' : '/works/002/study.js?v=light2');
 }
 if (new URLSearchParams(location.search).get('tone') === 'dark') {
   document.addEventListener('load', event => {

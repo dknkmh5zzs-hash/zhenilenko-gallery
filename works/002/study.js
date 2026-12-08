@@ -36,8 +36,9 @@ function installStudy(viewer) {
   const [range, brightness] = controls.querySelectorAll('input');
   const initialExposure = viewer.exposure;
   brightness.oninput = () => { viewer.exposure = initialExposure * Number(brightness.value) / 100; };
-  const initial = scene.environmentRotation.y;
-  const explicit = [...materials].filter(m => m.envMap).map(m => [m, m.envMapRotation.y]);
+  const offset = new URLSearchParams(location.search).get('tone') === 'studio-map' ? Math.PI / 2 : 0;
+  const initial = scene.environmentRotation.y + offset;
+  const explicit = [...materials].filter(m => m.envMap).map(m => [m, m.envMapRotation.y + offset]);
   function setLight(value) {
     range.value = String(Math.round(Math.max(-100, Math.min(100, value))));
     const radians = Number(range.value) * Math.PI / 100;
