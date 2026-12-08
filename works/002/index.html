@@ -4,6 +4,11 @@
 <meta name="robots" content="noindex,nofollow"><title>Женщина на стуле · Олег Жениленко</title>
 <link rel="stylesheet" href="/site.css?v=nav1"><link rel="stylesheet" href="/catalog.css?v=screen-2">
 <script>
+if (new URLSearchParams(location.search).get('tone') === 'material') {
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = '/works/002/study.css'; document.head.append(css);
+  import('/works/002/study.js');
+}
 if (new URLSearchParams(location.search).get('tone') === 'dark') {
   document.addEventListener('load', event => {
     if (event.target.localName === 'model-viewer') event.target.exposure = 0.63;
