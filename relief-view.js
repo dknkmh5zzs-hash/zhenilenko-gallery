@@ -17,6 +17,8 @@ async function openRelief(slot) {
     for (const key of ['camera-controls','ar']) viewer.setAttribute(key,'');
     viewer.setAttribute('ar-modes','webxr scene-viewer');
     viewer.setAttribute('environment-image','neutral');
+    viewer.orbitSensitivity = 0.7;
+    if (slot.dataset.model === '/assets/reliefs/portrait.glb') viewer.exposure = 0.8;
     viewer.setAttribute('touch-action','pan-y');
     viewer.setAttribute('interaction-prompt','none');
     viewer.setAttribute('camera-orbit','0deg 90deg 100%');
