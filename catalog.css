@@ -6,3 +6,10 @@ nav div { flex-wrap:wrap; }
 .catalog-item { max-width:42rem; margin:2rem 0; }
 .catalog-item h2 { margin:.8rem 0; }
 @media(max-width:700px) { nav div { flex-basis:100%; } }
+
+.portrait-relief, .relief-photo { margin:0 0 2rem; }
+.portrait-relief img, .relief-photo img { display:block; width:100%; height:clamp(270px,55svh,610px); object-fit:contain; }
+.catalog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:2rem; }
+.catalog-grid .catalog-item { margin:1rem 0; }
+.catalog-grid img { height:auto; aspect-ratio:4/3; }
+.catalog-grid small { display:block; }
