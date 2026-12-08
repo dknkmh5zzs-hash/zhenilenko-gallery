@@ -1,0 +1,8 @@
+nav .gallery-link { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 18px; background:#171717; color:#fff; }
+nav div { flex-wrap:wrap; }
+.teaser { margin:0; }
+.teaser img, .catalog-item img { display:block; width:100%; height:clamp(230px,42vh,500px); object-fit:contain; background:#e8e7e3; }
+.teaser figcaption { padding:10px 0; font:italic 1.05rem Playfair,Georgia,serif; }
+.catalog-item { max-width:42rem; margin:2rem 0; }
+.catalog-item h2 { margin:.8rem 0; }
+@media(max-width:700px) { nav div { flex-basis:100%; } }
