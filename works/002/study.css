@@ -2,3 +2,27 @@
 .study-light summary {cursor:pointer;min-height:44px;line-height:44px}
 .study-light label {display:grid;gap:.3rem}
 .relief-slot .study-light button {position:static;margin:.5rem 0;min-height:36px}
+
+.study-light input[type=range] {
+  -webkit-appearance:none;
+  appearance:none;
+  background:transparent;
+  cursor:pointer;
+}
+.study-light input[type=range]::-webkit-slider-runnable-track {
+  height:4px;
+  border-radius:2px;
+  background:#000;
+}
+.study-light input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none;
+  width:16px;
+  height:16px;
+  margin-top:-6px;
+  border:0;
+  border-radius:50%;
+  background:#0866ff;
+}
+.study-light input[type=range] { min-height:16px; }
+.study-light input[type=range]::-moz-range-track { height:4px; background:#000; border-radius:2px; }
+.study-light input[type=range]::-moz-range-thumb { width:16px; height:16px; background:#0866ff; border:0; border-radius:50%; }

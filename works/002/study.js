@@ -14,6 +14,7 @@ function installStudy(viewer) {
       if (material.map && material.isMeshStandardMaterial) materials.add(material);
     }
   });
+  const deep = new URLSearchParams(location.search).get('tone') === 'material-deep';
   for (const material of materials) {
     const original = material.onBeforeCompile;
     material.onBeforeCompile = function(shader, renderer) {
@@ -22,6 +23,7 @@ function installStudy(viewer) {
         float lightness = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         float high = max(lightness - 0.22, 0.0);
         float mapped = min(lightness, 0.22) + high / (1.0 + 2.8 * high);
+        ${deep ? 'mapped *= mix(1.0, 0.60, smoothstep(0.008, 0.12, mapped));' : ''}
         diffuseColor.rgb *= mapped / max(lightness, 0.000001);`);
     };
     material.needsUpdate = true;
