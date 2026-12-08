@@ -4,3 +4,7 @@
 
 .caption #status{font:italic 1rem/1.5 Playfair,Georgia,serif}
 .caption #space{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid currentColor;text-decoration:none}.caption #space img{width:1px;height:1px;position:absolute;opacity:0}
+
+.site-nav { display:grid; grid-template-columns:minmax(0,1fr) 8rem; gap:12px; align-items:center; }
+.site-nav span { line-height:1.35; }
+.site-nav a { display:grid; place-items:center; min-height:44px; background:#171717; color:#fff; text-align:center; }
