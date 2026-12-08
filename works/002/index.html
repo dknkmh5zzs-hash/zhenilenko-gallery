@@ -18,7 +18,7 @@ if (tone === 'material' || tone === 'material-deep' || tone === 'studio-map') {
   }
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = '/works/002/study.css?v=blue1'; document.head.append(css);
-  import(tone === 'studio-map' ? '/works/002/study.js?v=studio1' : '/works/002/study.js?v=light2');
+  import('/works/002/study.js?v=finish1');
 }
 if (new URLSearchParams(location.search).get('tone') === 'dark') {
   document.addEventListener('load', event => {

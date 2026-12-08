@@ -15,11 +15,20 @@ function installStudy(viewer) {
     }
   });
   const deep = new URLSearchParams(location.search).get('tone') === 'material-deep';
+  const studio = new URLSearchParams(location.search).get('tone') === 'studio-map';
   for (const material of materials) {
     const original = material.onBeforeCompile;
     material.onBeforeCompile = function(shader, renderer) {
       original.call(this, shader, renderer);
       shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        ${studio ? `vec2 texel = 1.0 / vec2(textureSize(map, 0));
+        vec3 nearMean = 0.25 * (texture2D(map, vMapUv + vec2(texel.x, 0.)).rgb
+          + texture2D(map, vMapUv - vec2(texel.x, 0.)).rgb
+          + texture2D(map, vMapUv + vec2(0., texel.y)).rgb
+          + texture2D(map, vMapUv - vec2(0., texel.y)).rgb);
+        vec3 detail = sampledDiffuseColor.rgb - nearMean;
+        float strength = 0.10 * (1.0 - smoothstep(0.06, 0.20, length(detail)));
+        diffuseColor.rgb *= max(sampledDiffuseColor.rgb + strength * detail, vec3(0.0)) / max(sampledDiffuseColor.rgb, vec3(0.000001));` : ''}
         float lightness = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         float high = max(lightness - 0.22, 0.0);
         float mapped = min(lightness, 0.22) + high / (1.0 + 2.8 * high);
@@ -31,12 +40,19 @@ function installStudy(viewer) {
   const panel = viewer.parentElement;
   const controls = document.createElement('details');
   controls.className = 'study-light';
-  controls.innerHTML = '<summary>Свет</summary><label>Направление света <input type="range" min="-100" max="100" value="0" aria-label="Направление света"></label><label>Яркость <input type="range" min="70" max="130" value="100" aria-label="Яркость"></label><button type="button">Сбросить</button>';
+  controls.innerHTML = '<summary>Свет</summary><label>Направление света <input type="range" min="-100" max="100" value="0" aria-label="Направление света"></label><label>Яркость <input type="range" min="70" max="130" value="100" aria-label="Яркость"></label><label>Глянцевость <input type="range" min="0" max="100" value="0" aria-label="Глянцевость"></label><button type="button">Сбросить</button>';
   panel.append(controls);
-  const [range, brightness] = controls.querySelectorAll('input');
+  const [range, brightness, gloss] = controls.querySelectorAll('input');
+  function setGloss(value) {
+    gloss.value = String(value);
+    for (const material of materials) material.roughness = 1 - 0.75 * value / 100;
+    scene.queueRender();
+  }
+  gloss.oninput = () => setGloss(Number(gloss.value));
   const initialExposure = viewer.exposure;
   brightness.oninput = () => { viewer.exposure = initialExposure * Number(brightness.value) / 100; };
-  const offset = new URLSearchParams(location.search).get('tone') === 'studio-map' ? Math.PI / 2 : 0;
+  const defaultDirection = studio ? 20 : 0;
+  const offset = studio ? Math.PI / 2 : 0;
   const initial = scene.environmentRotation.y + offset;
   const explicit = [...materials].filter(m => m.envMap).map(m => [m, m.envMapRotation.y + offset]);
   function setLight(value) {
@@ -47,7 +63,8 @@ function installStudy(viewer) {
     scene.queueRender();
   }
   controls.querySelector('button').onclick = () => {
-    setLight(0);
+    setLight(defaultDirection);
+    setGloss(0);
     brightness.value = '100';
     viewer.exposure = initialExposure;
   };
@@ -89,7 +106,7 @@ function installStudy(viewer) {
   for (const type of ['pointerdown','pointermove','pointerup','pointercancel']) {
     viewer.addEventListener(type,handle,{capture:true,passive:false});
   }
-  setLight(0);
+  setLight(defaultDirection);
 }
 document.addEventListener('load', e => {
   const viewer = e.target;
