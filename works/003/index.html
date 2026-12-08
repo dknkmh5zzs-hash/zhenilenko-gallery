@@ -1,16 +1,32 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Женский портретный рельеф · № 003 · Олег Жениленко</title>
-  <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/catalog.css">
-</head>
-<body>
-  <nav aria-label="Навигация"><a href="/">Олег Жениленко</a><a href="/works/">AR-галерея</a></nav>
-  <main><header><h1>Женский портретный рельеф</h1></header><figure class="relief-photo"><img src="/assets/reliefs/003.webp" alt="Стоящая женская фигура"><figcaption>№ 003 · Фотография работы</figcaption></figure></main>
-  <footer>Олег Жениленко · 1963–2026</footer>
-</body>
-</html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Стоящая женская фигура · Олег Жениленко</title>
+<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/catalog.css">
+<style>.portrait-view{position:relative;background:#efeeea}.portrait-view model-viewer,.portrait-view>img{width:100%;height:clamp(320px,56svh,680px);object-fit:contain}.portrait-view>img{display:block}.portrait-view model-viewer{position:absolute;inset:0}.portrait-view model-viewer[hidden]{display:none}</style></head>
+<body><nav aria-label="Навигация"><a href="/">Олег Жениленко</a><a href="/works/">AR-галерея</a></nav>
+<main><header><h1>Стоящая женская фигура</h1></header>
+<div class="portrait-view"><img src="/assets/reliefs/003.webp" alt="Стоящая женская фигура"><model-viewer hidden alt="Рельеф со стоящей женской фигурой в 3D" poster="/assets/reliefs/003.webp" camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer" environment-image="neutral"><button slot="ar-button">Посмотреть в пространстве</button></model-viewer></div>
+<p id="status" role="status">Фотография работы</p></main>
+<script type="module">
+const viewer = document.querySelector('model-viewer');
+const status = document.querySelector('#status');
+function showPhoto() {
+  viewer.previousElementSibling.style.visibility = 'visible';
+  viewer.hidden = true;
+  status.textContent = 'Доступна фотография работы. Для 3D нужен браузер с поддержкой WebGL.';
+}
+viewer.addEventListener('error', showPhoto);
+viewer.addEventListener('load', () => {
+  viewer.previousElementSibling.style.visibility = 'hidden';
+  status.textContent = 'Вращайте рельеф пальцем, мышью или клавишами со стрелками.';
+});
+try {
+  if (document.createElement('canvas').getContext('webgl2')) {
+    status.textContent = 'Загрузка 3D-модели…';
+    await import('/assets/viewer.js');
+    viewer.hidden = false;
+    viewer.src = '/assets/reliefs/003.glb';
+  } else showPhoto();
+} catch { showPhoto(); }
+</script></body></html>
