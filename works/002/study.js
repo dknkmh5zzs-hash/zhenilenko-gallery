@@ -31,9 +31,11 @@ function installStudy(viewer) {
   const panel = viewer.parentElement;
   const controls = document.createElement('details');
   controls.className = 'study-light';
-  controls.innerHTML = '<summary>Свет</summary><label>Направление <input type="range" min="-100" max="100" value="0" aria-label="Направление света"></label><button type="button">По центру</button>';
+  controls.innerHTML = '<summary>Свет</summary><label>Направление света <input type="range" min="-100" max="100" value="0" aria-label="Направление света"></label><label>Яркость <input type="range" min="70" max="130" value="100" aria-label="Яркость"></label><button type="button">Сбросить</button>';
   panel.append(controls);
-  const range = controls.querySelector('input');
+  const [range, brightness] = controls.querySelectorAll('input');
+  const initialExposure = viewer.exposure;
+  brightness.oninput = () => { viewer.exposure = initialExposure * Number(brightness.value) / 100; };
   const initial = scene.environmentRotation.y;
   const explicit = [...materials].filter(m => m.envMap).map(m => [m, m.envMapRotation.y]);
   function setLight(value) {
@@ -43,7 +45,11 @@ function installStudy(viewer) {
     for (const [material, start] of explicit) material.envMapRotation.y = start + radians;
     scene.queueRender();
   }
-  controls.querySelector('button').onclick = () => setLight(0);
+  controls.querySelector('button').onclick = () => {
+    setLight(0);
+    brightness.value = '100';
+    viewer.exposure = initialExposure;
+  };
   range.oninput = () => setLight(Number(range.value));
   const touches = new Map();
   let lighting = false, startX, startValue, orbit, target, fov;
