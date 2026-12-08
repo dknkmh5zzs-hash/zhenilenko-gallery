@@ -1,5 +1,5 @@
-// Reconstructed slider values from the a2c0fb6 calibration panel.
-const chairMetal74 = Object.freeze({ direction:-6, brightness:95, gloss:51, metal:74 });
+// Exact calibration copied from the chair panel. The preceding screenshot preset is in 62ca569.
+const chairMetal72 = Object.freeze({ direction:-6, brightness:95, gloss:58, metal:72, warmth:-41, detail:100 });
 
 export function installMetalTuning() {
   const slot = document.querySelector('.relief-slot');
@@ -23,6 +23,8 @@ export function installMetalTuning() {
     };
     const warmth = extraRange('Теплота света');
     const detail = extraRange('Резкость');
+    brightness.max = '145';
+    detail.max = '150';
     function extraRange(name) {
       const label = document.createElement('label');
       label.textContent = name;
@@ -77,7 +79,7 @@ vec3 tintLight(vec3 light) {
       input.addEventListener('input',update);
     }
     function restore() {
-      for (const [input,value] of [[direction,chairMetal74.direction],[brightness,chairMetal74.brightness],[gloss,chairMetal74.gloss],[metal,chairMetal74.metal],[warmth,0],[detail,0]]) {
+      for (const [input,value] of [[direction,chairMetal74.direction],[brightness,chairMetal74.brightness],[gloss,chairMetal74.gloss],[metal,chairMetal74.metal],[warmth,chairMetal72.warmth],[detail,chairMetal72.detail]]) {
         input.value = String(value);
         input.dispatchEvent(new Event('input'));
       }
