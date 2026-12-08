@@ -1,4 +1,4 @@
-import { installLighting } from '/gallery-light.js?v=metal1';
+import { installLighting } from '/gallery-light.js?v=studio1';
 function addScreenControl(slot, panel) {
   const button = document.createElement('button');
   button.type = 'button';
