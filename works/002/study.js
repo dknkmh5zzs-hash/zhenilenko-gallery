@@ -1,3 +1,5 @@
+// Studio Chair reference reconstructed from the approved iPad slider positions.
+const studioChair = Object.freeze({direction:31, exposurePercent:70, roughness:0.4, glossyLimit:0.25});
 // Material and lighting study for this page only, using the bundled model-viewer 4.0 scene.
 function installStudy(viewer) {
   if (viewer.dataset.lightStudy) return;
@@ -43,31 +45,40 @@ function installStudy(viewer) {
   controls.innerHTML = '<summary>Свет</summary><label>Направление света <input type="range" min="-100" max="100" value="0" aria-label="Направление света"></label><label>Яркость <input type="range" min="70" max="130" value="100" aria-label="Яркость"></label><label>Глянцевость <input type="range" min="0" max="100" value="0" aria-label="Глянцевость"></label><button type="button">Сбросить</button>';
   panel.append(controls);
   const [range, brightness, gloss] = controls.querySelectorAll('input');
+  if (studio) {
+    brightness.min = '40';
+    brightness.max = '100';
+  }
   function setGloss(value) {
     gloss.value = String(value);
-    for (const material of materials) material.roughness = 1 - 0.75 * value / 100;
+    const t = (value - 50) / 50;
+    const roughness = studio
+      ? studioChair.roughness - t * (t < 0 ? 1 - studioChair.roughness : studioChair.roughness - studioChair.glossyLimit)
+      : 1 - 0.75 * value / 100;
+    for (const material of materials) material.roughness = roughness;
     scene.queueRender();
   }
   gloss.oninput = () => setGloss(Number(gloss.value));
   const initialExposure = viewer.exposure;
   brightness.oninput = () => { viewer.exposure = initialExposure * Number(brightness.value) / 100; };
-  const defaultDirection = studio ? 20 : 0;
+  const defaultDirection = 0;
   const offset = studio ? Math.PI / 2 : 0;
   const initial = scene.environmentRotation.y + offset;
   const explicit = [...materials].filter(m => m.envMap).map(m => [m, m.envMapRotation.y + offset]);
   function setLight(value) {
     range.value = String(Math.round(Math.max(-100, Math.min(100, value))));
-    const radians = Number(range.value) * Math.PI / 100;
+    const radians = (Number(range.value) + (studio ? studioChair.direction : 0)) * Math.PI / 100;
     scene.environmentRotation.y = initial + radians;
     for (const [material, start] of explicit) material.envMapRotation.y = start + radians;
     scene.queueRender();
   }
-  controls.querySelector('button').onclick = () => {
+  function resetPanel() {
     setLight(defaultDirection);
-    setGloss(0);
-    brightness.value = '100';
-    viewer.exposure = initialExposure;
-  };
+    setGloss(studio ? 50 : 0);
+    brightness.value = String(studio ? studioChair.exposurePercent : 100);
+    brightness.oninput();
+  }
+  controls.querySelector('button').onclick = resetPanel;
   range.oninput = () => setLight(Number(range.value));
   const touches = new Map();
   let lighting = false, startX, startValue, orbit, target, fov;
@@ -106,7 +117,7 @@ function installStudy(viewer) {
   for (const type of ['pointerdown','pointermove','pointerup','pointercancel']) {
     viewer.addEventListener(type,handle,{capture:true,passive:false});
   }
-  setLight(defaultDirection);
+  resetPanel();
 }
 document.addEventListener('load', e => {
   const viewer = e.target;
@@ -114,3 +125,4 @@ document.addEventListener('load', e => {
 },true);
 
 for (const viewer of document.querySelectorAll('model-viewer.ready')) installStudy(viewer);
+
