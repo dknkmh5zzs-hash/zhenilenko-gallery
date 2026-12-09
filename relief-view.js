@@ -109,13 +109,21 @@ async function openRelief(slot) {
   panel.setAttribute('aria-label', poster.querySelector('img').alt);
   panel.open = true;
   let removeControl;
+  let failed = false;
   function fallback() {
-    removeControl?.();
-    panel.remove();
-    viewer.remove();
-    poster.hidden = false;
-    status.textContent = 'Доступна фотография. Повторить загрузку можно нажатием.';
-    delete slot.dataset.busy;
+    if (failed) return;
+    failed = true;
+    try {
+      removeControl?.();
+    } catch (error) {
+      console.error('Relief cleanup failed:', error);
+    } finally {
+      panel.remove();
+      viewer.remove();
+      poster.hidden = false;
+      status.textContent = 'Доступна фотография. Повторить загрузку можно нажатием.';
+      delete slot.dataset.busy;
+    }
   }
   try {
     await import('/assets/viewer.js');
@@ -137,16 +145,22 @@ async function openRelief(slot) {
     viewer.append(button);
     viewer.addEventListener('error',fallback,{once:true});
     viewer.addEventListener('load', () => {
-      for (const material of viewer.model.materials) {
-        material.pbrMetallicRoughness.setMetallicFactor(galleryStudioFinal.metal / 100);
-        material.pbrMetallicRoughness.setRoughnessFactor(1);
+      if (failed) return;
+      try {
+        for (const material of viewer.model.materials) {
+          material.pbrMetallicRoughness.setMetallicFactor(galleryStudioFinal.metal / 100);
+          material.pbrMetallicRoughness.setRoughnessFactor(1);
+        }
+        installLighting(viewer);
+        frameLikePoster(viewer, slot.dataset.model);
+        viewer.classList.add('ready');
+        poster.hidden = true;
+        status.textContent = '';
+        if (!slot.hasAttribute('data-open')) viewer.focus({preventScroll:true});
+      } catch (error) {
+        console.error('Relief initialization failed:', error);
+        fallback();
       }
-      installLighting(viewer);
-      frameLikePoster(viewer, slot.dataset.model);
-      viewer.classList.add('ready');
-      poster.hidden = true;
-      status.textContent = '';
-      if (!slot.hasAttribute('data-open')) viewer.focus({preventScroll:true});
     },{once:true});
     panel.append(viewer);
     slot.append(panel);
