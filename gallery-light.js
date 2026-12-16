@@ -1,4 +1,4 @@
-export const galleryStudioFinal = Object.freeze({direction:2, brightness:100, gloss:20, metal:0});
+export const galleryStudioFinal = Object.freeze({direction:2, brightness:100, metal:0});
 export function installLighting(viewer) {
   if (viewer.dataset.lightStudy) return;
   viewer.dataset.lightStudy = 'true';
@@ -36,21 +36,10 @@ export function installLighting(viewer) {
   const panel = viewer.parentElement;
   const controls = document.createElement('details');
   controls.className = 'study-light';
-  controls.innerHTML = '<summary>Свет</summary><label>Направление света <input type="range" min="-100" max="100" value="0" aria-label="Направление света"></label><label>Яркость <input type="range" min="70" max="130" value="100" aria-label="Яркость"></label><label>Глянцевость <input type="range" min="0" max="100" value="0" aria-label="Глянцевость"></label><button type="button">Сбросить</button>';
+  controls.innerHTML = '<summary>Свет</summary><label>Направление света <input type="range" min="-100" max="100" value="0" aria-label="Направление света"></label><label>Яркость <input type="range" min="70" max="130" value="100" aria-label="Яркость"></label><button type="button">Сбросить</button>';
   panel.append(controls);
-  const [range, brightness, gloss] = controls.querySelectorAll('input');
+  const [range, brightness] = controls.querySelectorAll('input');
   brightness.min = '-40'; brightness.max = '40';
-  function setGloss(value) {
-    gloss.value = String(value);
-    const centered = (value - 50) / 50;
-    const calibrated = galleryStudioFinal.gloss + centered * (centered < 0 ? galleryStudioFinal.gloss : 100 - galleryStudioFinal.gloss);
-    const t = (calibrated - 50) / 50;
-    const roughness = 1 - Math.max(t, 0) * 0.75;
-    reflection.value = 0.18 + Math.max(t, 0) * 0.82;
-    for (const material of materials) material.roughness = roughness;
-    scene.queueRender();
-  }
-  gloss.oninput = () => setGloss(Number(gloss.value));
   const initialExposure = viewer.exposure;
   brightness.oninput = () => {
     textureExposure.value = (galleryStudioFinal.brightness + Number(brightness.value)) / 100;
@@ -70,7 +59,6 @@ export function installLighting(viewer) {
   }
   function resetPanel() {
     setLight(defaultDirection);
-    setGloss(50);
     brightness.value = '0';
     brightness.oninput();
   }
