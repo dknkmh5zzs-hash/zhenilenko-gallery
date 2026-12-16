@@ -1,4 +1,4 @@
-import { galleryStudioFinal, installLighting } from '/gallery-light.js?v=matte1';
+import { galleryStudioFinal, installLighting } from '/gallery-light.js?v=dimseven1';
 function addScreenControl(slot, panel) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -181,7 +181,7 @@ async function openRelief(slot) {
       } catch (error) { console.warn('Relief materials:', error); }
       try { frameLikePoster(viewer, slot.dataset.model); }
       catch (error) { console.warn('Relief framing:', error); }
-      try { installLighting(viewer); }
+      try { installLighting(viewer, isOriginalScan(slot.dataset.model) ? 80 : galleryStudioFinal.brightness); }
       catch (error) { console.warn('Relief lighting controls:', error); }
       if (!slot.hasAttribute('data-open')) viewer.focus({preventScroll:true});
     },{once:true});

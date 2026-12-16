@@ -1,5 +1,5 @@
 export const galleryStudioFinal = Object.freeze({direction:2, brightness:100, metal:0});
-export function installLighting(viewer) {
+export function installLighting(viewer, baseBrightness = galleryStudioFinal.brightness) {
   if (viewer.dataset.lightStudy) return;
   viewer.dataset.lightStudy = 'true';
   let scene;
@@ -42,7 +42,7 @@ export function installLighting(viewer) {
   brightness.min = '-40'; brightness.max = '40';
   const initialExposure = viewer.exposure;
   brightness.oninput = () => {
-    textureExposure.value = (galleryStudioFinal.brightness + Number(brightness.value)) / 100;
+    textureExposure.value = (baseBrightness / 100) * (1 + Number(brightness.value) / 100);
     viewer.exposure = initialExposure * textureExposure.value;
     scene.queueRender();
   };
