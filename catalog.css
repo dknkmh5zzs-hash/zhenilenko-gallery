@@ -42,4 +42,4 @@ nav div { flex-wrap:wrap; }
 
 /* Keep every gallery window portrait, without stretching the image. */
 .relief-gallery .catalog-grid .relief-slot { aspect-ratio:4/5; }
-.relief-gallery main > .relief-slot { height:clamp(340px,72svh,790px); }
+.relief-gallery main > .relief-slot:not(:fullscreen) { height:clamp(340px,72svh,790px); }

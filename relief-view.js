@@ -71,8 +71,17 @@ function addScreenControl(slot, panel) {
 const posterFraming = {
   '/assets/reliefs/002.glb': [814,1438,7,6,808,1431, .015,-.023,.004,-.007],
   '/assets/reliefs/003.glb': [443,1471,7,7,437,1464, -.003,.019,.012,.008],
-  '/assets/reliefs/portrait.glb': [1456,1145,7,6,1450,1138, -.045,-.036,-.022,-.031]
+  '/assets/reliefs/portrait.glb': [1456,1145,7,6,1450,1138, -.045,-.036,-.022,-.031],
+  '/assets/reliefs/005.glb': [895, 1033, 4, 4, 891, 1029, 0.03164, -0.00744, 0.0046, 0.01191],
+  '/assets/reliefs/006.glb': [423, 1115, 4, 4, 419, 1111, -0.02362, -0.02754, -0.01062, -0.02487],
+  '/assets/reliefs/007.glb': [660, 1274, 4, 4, 656, 1270, -0.02584, -0.03552, -0.04213, -0.03149],
+  '/assets/reliefs/008.glb': [643, 1325, 4, 4, 639, 1321, -0.02413, -0.02097, -0.02376, -0.00832],
+  '/assets/reliefs/009.glb': [608, 1166, 4, 4, 604, 1162, 0.00895, -0.01878, -0.02995, -0.00514],
+  '/assets/reliefs/010.glb': [1049, 890, 4, 4, 1045, 886, 0.01574, -0.03734, -0.02722, -0.01742],
+  '/assets/reliefs/011.glb': [941, 854, 4, 4, 937, 850, -0.00242, -0.02809, -0.0223, -0.00044]
 };
+
+const isOriginalScan = model => /\/0(?:0[5-9]|1[01])\.glb$/.test(model);
 
 function frameLikePoster(viewer, model) {
   const profile = posterFraming[model];
@@ -87,7 +96,7 @@ function frameLikePoster(viewer, model) {
   const center = viewer.getBoundingBoxCenter();
   const targetHeight = (bottom - top) * fit;
   const radius = Math.max(focal * size.y / targetHeight + (zTop + zBottom) / 2,
-    focal * size.x / (w * .985) + (zLeft + zRight) / 2);
+    focal * size.x / (isOriginalScan(model) ? (right - left) * fit : w * .985) + (zLeft + zRight) / 2);
   const offsetX = (left + right - width) * fit / 2;
   const offsetY = (height - bottom - top) * fit / 2;
   const x = center.x + size.x * (zRight-zLeft) / (4*radius) - offsetX * radius / focal;
@@ -123,7 +132,8 @@ async function openRelief(slot) {
     for (const key of ['camera-controls','ar']) viewer.setAttribute(key,'');
     viewer.setAttribute('ar-placement','wall');
     viewer.setAttribute('ar-modes','webxr scene-viewer quick-look');
-    viewer.setAttribute('ios-src',slot.dataset.model.replace(/\.glb$/, '.usdz'));
+    const version = isOriginalScan(slot.dataset.model) ? '?v=original1' : '';
+    viewer.setAttribute('ios-src',slot.dataset.model.replace(/\.glb$/, '.usdz') + version);
     viewer.setAttribute('environment-image','/works/002/studio-light.hdr');
     viewer.orbitSensitivity = 0.7;
     viewer.setAttribute('touch-action','pan-y');
@@ -151,7 +161,7 @@ async function openRelief(slot) {
     panel.append(viewer);
     slot.append(panel);
     removeControl = addScreenControl(slot, panel);
-    viewer.src = slot.dataset.model;
+    viewer.src = slot.dataset.model + version;
   } catch { fallback(); }
 }
 for (const slot of document.querySelectorAll('.relief-slot')) {
