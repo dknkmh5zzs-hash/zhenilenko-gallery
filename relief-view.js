@@ -106,8 +106,10 @@ function frameLikePoster(viewer, model) {
   viewer.jumpCameraToGoal();
 }
 
+let closeActiveRelief;
 async function openRelief(slot) {
   if (slot.dataset.busy) return;
+  closeActiveRelief?.();
   slot.dataset.busy = 'true';
   const poster = slot.querySelector('.relief-poster');
   const status = slot.querySelector('[role=status]');
@@ -117,17 +119,36 @@ async function openRelief(slot) {
   panel.className = 'relief-panel';
   panel.setAttribute('aria-label', poster.querySelector('img').alt);
   panel.open = true;
-  let removeControl;
-  function fallback() {
+  let removeControl, timer;
+  let closed = false;
+  function close(message = '') {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    if (closeActiveRelief === close) closeActiveRelief = undefined;
     removeControl?.();
+    viewer.removeAttribute('src');
     panel.remove();
     viewer.remove();
     poster.hidden = false;
-    status.textContent = 'Доступна фотография. Повторить загрузку можно нажатием.';
+    status.textContent = message;
     delete slot.dataset.busy;
   }
+  function fallback() {
+    close('Не удалось открыть 3D. Фото доступно; нажмите, чтобы повторить.');
+  }
+  closeActiveRelief = close;
+  timer = setTimeout(fallback, 55000);
   try {
     await import('/assets/viewer.js');
+    if (closed) return;
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2');
+    if (!gl) {
+      close('В этом браузере нет поддержки 3D. Доступна фотография.');
+      return;
+    }
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
     viewer.setAttribute('alt', poster.querySelector('img').alt);
     for (const key of ['camera-controls','ar']) viewer.setAttribute(key,'');
     viewer.setAttribute('ar-placement','wall');
@@ -147,15 +168,21 @@ async function openRelief(slot) {
     viewer.append(button);
     viewer.addEventListener('error',fallback,{once:true});
     viewer.addEventListener('load', () => {
-      for (const material of viewer.model.materials) {
-        material.pbrMetallicRoughness.setMetallicFactor(galleryStudioFinal.metal / 100);
-        material.pbrMetallicRoughness.setRoughnessFactor(1);
-      }
-      installLighting(viewer);
-      frameLikePoster(viewer, slot.dataset.model);
+      if (closed) return;
+      clearTimeout(timer);
       viewer.classList.add('ready');
       poster.hidden = true;
       status.textContent = '';
+      try {
+        for (const material of viewer.model?.materials ?? []) {
+          material.pbrMetallicRoughness.setMetallicFactor(galleryStudioFinal.metal / 100);
+          material.pbrMetallicRoughness.setRoughnessFactor(1);
+        }
+      } catch (error) { console.warn('Relief materials:', error); }
+      try { frameLikePoster(viewer, slot.dataset.model); }
+      catch (error) { console.warn('Relief framing:', error); }
+      try { installLighting(viewer); }
+      catch (error) { console.warn('Relief lighting controls:', error); }
       if (!slot.hasAttribute('data-open')) viewer.focus({preventScroll:true});
     },{once:true});
     panel.append(viewer);
