@@ -141,6 +141,7 @@ async function openRelief(slot) {
     delete slot.dataset.busy;
   }
   function fallback() {
+    if (/\/01[2-7]\.glb$/.test(slot.dataset.model)) slot.dataset.retry = String(Number(slot.dataset.retry || 0) + 1);
     close('Не удалось открыть 3D. Фото доступно; нажмите, чтобы повторить.');
   }
   closeActiveRelief = close;
@@ -194,7 +195,7 @@ async function openRelief(slot) {
     panel.append(viewer);
     slot.append(panel);
     removeControl = addScreenControl(slot, panel);
-    viewer.src = slot.dataset.model + version;
+    viewer.src = slot.dataset.model + version + (slot.dataset.retry ? '&retry=' + slot.dataset.retry : '');
   } catch { fallback(); }
 }
 for (const slot of document.querySelectorAll('.relief-slot')) {
