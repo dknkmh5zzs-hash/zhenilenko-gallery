@@ -69,6 +69,12 @@ function addScreenControl(slot, panel) {
 // Alpha bounds of each poster and depths of the relief's silhouette edges
 // (left, right, bottom, top), relative to the centre of its 3D bounding box.
 const posterFraming = {
+  '/assets/reliefs/017.glb': [1071, 955, 22, 22, 1049, 933, 0.03244, 0.0165, -0.04628, -0.01134],
+  '/assets/reliefs/016.glb': [1159, 947, 22, 22, 1137, 925, -0.03204, -0.03287, -0.04103, -0.01654],
+  '/assets/reliefs/015.glb': [1183, 827, 22, 22, 1161, 805, 0.011, -0.02312, -0.02082, 0.01768],
+  '/assets/reliefs/014.glb': [1120, 1616, 20, 20, 1100, 1596, -0.03745, -0.03355, 0.00688, -0.01772],
+  '/assets/reliefs/013.glb': [1267, 1555, 22, 22, 1245, 1533, -0.00917, -0.0095, 0.02799, 0.01586],
+  '/assets/reliefs/012.glb': [1399, 1539, 22, 22, 1377, 1517, -0.05411, -0.02844, -0.05189, -0.03376],
   '/assets/reliefs/002.glb': [814,1438,7,6,808,1431, .015,-.023,.004,-.007],
   '/assets/reliefs/003.glb': [443,1471,7,7,437,1464, -.003,.019,.012,.008],
   '/assets/reliefs/portrait.glb': [1456,1145,7,6,1450,1138, -.045,-.036,-.022,-.031],
@@ -81,7 +87,7 @@ const posterFraming = {
   '/assets/reliefs/011.glb': [941, 854, 4, 4, 937, 850, -0.00242, -0.02809, -0.0223, -0.00044]
 };
 
-const isOriginalScan = model => /\/0(?:0[5-9]|1[01])\.glb$/.test(model);
+const isOriginalScan = model => /\/0(?:0[5-9]|1[0-7])\.glb$/.test(model);
 
 function frameLikePoster(viewer, model) {
   const profile = posterFraming[model];
