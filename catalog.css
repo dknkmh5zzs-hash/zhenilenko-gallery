@@ -43,3 +43,12 @@ nav div { flex-wrap:wrap; }
 /* Keep every gallery window portrait, without stretching the image. */
 .relief-gallery .catalog-grid .relief-slot { aspect-ratio:4/5; }
 .relief-gallery main > .relief-slot:not(:fullscreen) { height:clamp(340px,72svh,790px); }
+
+/* Fit the series name to its actual grid column. */
+.catalog-item:has(.series-title), .relief-gallery header:has(.series-title) { container-type:inline-size; }
+.catalog-item .series-title { font-size:min(2rem,8.4cqi); }
+.series-title span { display:block; white-space:nowrap; }
+.relief-gallery header:has(.series-title, .long-title) { flex-direction:column; align-items:flex-start; }
+.relief-gallery header .series-title { font-size:min(7.9vw,9cqi); }
+.relief-gallery header .long-title { font-size:clamp(2.5rem,7.9vw,8rem); }
+.relief-gallery header p { white-space:normal; }
